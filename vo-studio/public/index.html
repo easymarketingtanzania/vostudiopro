@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VO Studio Pro — AI Script Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080b12;
+  --surface: #0e1420;
+  --surface2: #141b28;
+  --surface3: #1a2235;
+  --border: rgba(255,255,255,0.08);
+  --border-glow: rgba(99,179,237,0.35);
+  --accent: #63b3ed;
+  --accent2: #f6ad55;
+  --text: #e8edf5;
+  --muted: #6b7a99;
+  --success: #68d391;
+  --danger: #fc8181;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(99,179,237,0.07) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(246,173,85,0.05) 0%,transparent 60%);pointer-events:none;z-index:0}
+
+/* ── AUTH SCREENS ── */
+.auth-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;background:var(--bg);padding:20px}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 36px;width:100%;max-width:420px;position:relative;overflow:hidden}
+.auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent2),transparent)}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo .icon{width:52px;height:52px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;box-shadow:0 0 32px rgba(99,179,237,0.4)}
+.auth-logo h1{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700}
+.auth-logo p{font-size:13px;color:var(--muted);margin-top:4px}
+.auth-tabs{display:flex;gap:4px;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:8px;border:none;background:transparent;color:var(--muted);border-radius:7px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;transition:all .2s}
+.auth-tab.active{background:var(--surface3);color:var(--text)}
+.auth-field{margin-bottom:14px}
+.auth-field label{display:block;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:500}
+.auth-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:border-color .2s}
+.auth-field input:focus{border-color:var(--accent)}
+.auth-field input::placeholder{color:rgba(107,122,153,.5)}
+.btn-auth{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent),#4299e1);color:#080b12;border:none;border-radius:10px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:6px;letter-spacing:.05em}
+.btn-auth:hover{opacity:.9;transform:translateY(-1px)}
+.auth-err{color:var(--danger);font-size:12px;text-align:center;margin-top:10px;min-height:18px}
+
+/* ── MAIN APP ── */
+.app{position:relative;z-index:1;display:none}
+
+/* TOP NAV */
+.nav{position:sticky;top:0;z-index:50;background:rgba(8,11,18,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 24px}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:58px}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700}
+.nav-logo .dot{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-tabs{display:flex;gap:2px}
+.nav-tab{padding:8px 16px;border:none;background:transparent;color:var(--muted);border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;font-weight:400;transition:all .2s}
+.nav-tab:hover{color:var(--text)}
+.nav-tab.active{background:var(--surface2);color:var(--accent)}
+.nav-right{display:flex;align-items:center;gap:12px}
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px 5px 5px;font-size:12px;color:var(--muted)}
+.user-avatar{width:26px;height:26px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#080b12}
+.btn-logout{padding:6px 12px;border:1px solid var(--border);background:transparent;border-radius:6px;color:var(--muted);cursor:pointer;font-family:'Outfit',sans-serif;font-size:11px;transition:all .2s}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger)}
+
+/* ── CONTENT AREA ── */
+.content{max-width:1200px;margin:0 auto;padding:32px 24px 80px}
+
+/* PAGE (tab views) */
+.page{display:none}
+.page.active{display:block}
+
+/* ── GENERATE PAGE ── */
+.gen-layout{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px 30px;position:relative;overflow:hidden}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.5}
+.panel-title{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.panel-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.style-active-bar{display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;padding:11px 14px;background:rgba(104,211,145,.07);border:1px solid rgba(104,211,153,.2);border-radius:10px;font-size:12px;color:var(--success);line-height:1.6}
+
+.lang-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px}
+.lang-row label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;font-weight:500}
+.lang-row select{flex:1;background:transparent;border:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;outline:none;cursor:pointer}
+.lang-row select option{background:#1a2235;color:var(--text)}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col-2{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.field input,.field textarea,.field select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;font-weight:300;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,179,237,.1)}
+.field input::placeholder,.field textarea::placeholder{color:rgba(107,122,153,.6)}
+.field textarea{resize:vertical;min-height:80px;line-height:1.6}
+.field select option{background:#1a2235}
+
+/* client selector */
+.client-selector{display:flex;gap:8px;margin-bottom:20px}
+.client-selector select{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;outline:none;cursor:pointer}
+.client-selector select option{background:#1a2235}
+.btn-sm{padding:8px 14px;border:1px solid var(--border);background:var(--surface3);border-radius:7px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-sm:hover{border-color:var(--accent);color:var(--text)}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--border);background:var(--surface2);color:var(--muted);border-radius:8px;padding:7px 13px;font-family:'Outfit',sans-serif;font-size:12px;cursor:pointer;transition:all .2s}
+.chip:hover{border-color:var(--accent);color:var(--text)}
+.chip.active{border-color:var(--accent);background:rgba(99,179,237,.12);color:var(--accent);box-shadow:0 0 10px rgba(99,179,237,.15)}
+
+.btn-generate{width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),#4299e1);color:#080b12;border:none;border-radius:12px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .25s;margin-top:10px;box-shadow:0 4px 24px rgba(99,179,237,.25);position:relative;overflow:hidden}
+.btn-generate::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent2),#ed8936);opacity:0;transition:opacity .3s}
+.btn-generate:hover::after{opacity:1}
+.btn-generate:hover{box-shadow:0 6px 32px rgba(99,179,237,.35);transform:translateY(-1px)}
+.btn-generate span{position:relative;z-index:1}
+.btn-generate:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-generate:disabled::after{display:none}
+
+/* RIGHT PANEL - script output */
+.output-placeholder{text-align:center;padding:48px 20px;color:var(--muted)}
+.output-placeholder .big-icon{font-size:48px;margin-bottom:16px;opacity:.4}
+.output-placeholder p{font-size:14px;line-height:1.7}
+
+.script-result{display:none}
+.script-result.visible{display:block}
+
+.result-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pill{font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:4px;font-weight:500}
+.pill-blue{background:rgba(99,179,237,.15);color:var(--accent);border:1px solid rgba(99,179,237,.3)}
+.pill-gold{background:rgba(246,173,85,.15);color:var(--accent2);border:1px solid rgba(246,173,85,.3)}
+.pill-green{background:rgba(104,211,145,.15);color:var(--success);border:1px solid rgba(104,211,145,.3)}
+
+.script-box{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent2);border-radius:8px;padding:22px 24px;font-size:14px;line-height:2;color:var(--text);white-space:pre-wrap;min-height:80px;font-family:'Outfit',sans-serif;font-weight:300;max-height:480px;overflow-y:auto}
+
+.loading-state{display:flex;align-items:center;gap:12px;padding:6px 0;color:var(--muted);font-size:13px}
+.wave{display:flex;gap:3px}
+.wave span{width:3px;height:18px;background:var(--accent);border-radius:2px;animation:wave 1s infinite ease-in-out}
+.wave span:nth-child(2){animation-delay:.1s}
+.wave span:nth-child(3){animation-delay:.2s}
+.wave span:nth-child(4){animation-delay:.3s}
+.wave span:nth-child(5){animation-delay:.4s}
+@keyframes wave{0%,100%{transform:scaleY(.4);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+
+.script-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn-action{padding:8px 15px;border:1px solid var(--border);background:var(--surface2);border-radius:7px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer;transition:all .2s}
+.btn-action:hover{border-color:var(--accent);color:var(--text)}
+.btn-save{border-color:rgba(104,211,145,.3);color:var(--success)}
+.btn-save:hover{border-color:var(--success);background:rgba(104,211,145,.1)}
+
+/* ── STATS BAR ── */
+.stats-bar{display:flex;gap:14px;margin-bottom:24px;flex-wrap:wrap}
+.stat-card{flex:1;min-width:120px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.stat-card .num{font-family:'Cormorant Garamond',serif;font-size:2rem;font-weight:700;color:var(--accent);line-height:1}
+.stat-card .lbl{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.05em}
+
+/* ── HISTORY PAGE ── */
+.history-grid{display:grid;gap:14px}
+.script-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;transition:border-color .2s}
+.script-card:hover{border-color:rgba(99,179,237,.3)}
+.script-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:12px}
+.script-card-name{font-weight:500;font-size:15px}
+.script-card-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.script-card-preview{font-size:13px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.script-card-date{font-size:11px;color:rgba(107,122,153,.6);margin-top:8px}
+.card-actions{display:flex;gap:6px}
+.btn-icon{padding:6px 10px;border:1px solid var(--border);background:transparent;border-radius:6px;color:var(--muted);cursor:pointer;font-size:12px;transition:all .2s}
+.btn-icon:hover{border-color:var(--accent);color:var(--text)}
+.btn-icon.del:hover{border-color:var(--danger);color:var(--danger)}
+
+/* ── CLIENTS PAGE ── */
+.clients-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.client-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;transition:border-color .2s;cursor:pointer}
+.client-card:hover{border-color:rgba(99,179,237,.3)}
+.client-card-name{font-weight:600;font-size:15px;margin-bottom:6px;color:var(--text)}
+.client-card-industry{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.client-card-detail{font-size:12px;color:var(--muted);line-height:1.7}
+.add-client-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--surface);border:2px dashed var(--border);border-radius:12px;padding:32px 20px;cursor:pointer;color:var(--muted);font-size:14px;transition:all .2s}
+.add-client-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(8,11,18,.85);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;width:100%;max-width:500px;position:relative}
+.modal h3{font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:700;margin-bottom:20px}
+.modal-close{position:absolute;top:16px;right:16px;background:transparent;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--text)}
+.modal .field{margin-bottom:12px}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.btn-primary{flex:1;padding:12px;background:linear-gradient(135deg,var(--accent),#4299e1);color:#080b12;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary:hover{opacity:.9}
+.btn-cancel{padding:12px 20px;border:1px solid var(--border);background:transparent;border-radius:8px;color:var(--muted);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{border-color:var(--muted);color:var(--text)}
+
+/* empty state */
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-state .icon{font-size:48px;opacity:.3;margin-bottom:16px}
+.empty-state p{font-size:14px;line-height:1.7}
+
+/* toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 20px;font-size:13px;color:var(--text);z-index:300;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(104,211,145,.5);color:var(--success)}
+.toast.error{border-color:rgba(252,129,129,.5);color:var(--danger)}
+
+/* footer */
+.footer{text-align:center;padding:40px 20px;font-size:11px;color:rgba(107,122,153,.4);letter-spacing:.1em}
+.footer strong{color:var(--accent);font-weight:500}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .5s ease both}
+
+@media(max-width:900px){
+  .gen-layout{grid-template-columns:1fr}
+  .clients-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .grid-2{grid-template-columns:1fr}
+  .col-2{grid-column:1}
+  .nav-tabs{display:none}
+  .content{padding:20px 16px 60px}
+  .panel{padding:20px 18px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH SCREEN ══ -->
+<div class="auth-wrap" id="authWrap">
+  <div class="auth-box fade-up">
+    <div class="auth-logo">
+      <div class="icon">🎙️</div>
+      <h1>VO Studio Pro</h1>
+      <p>AI Voiceover Script Generator</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+
+    <!-- Login -->
+    <div id="loginForm">
+      <div class="auth-field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@email.com" /></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••" /></div>
+      <button class="btn-auth" onclick="doLogin()">Sign In →</button>
+    </div>
+
+    <!-- Register -->
+    <div id="registerForm" style="display:none">
+      <div class="auth-field"><label>Full Name</label><input type="text" id="regName" placeholder="Your name" /></div>
+      <div class="auth-field"><label>Email</label><input type="email" id="regEmail" placeholder="you@email.com" /></div>
+      <div class="auth-field"><label>Password</label><input type="password" id="regPass" placeholder="Min 6 characters" /></div>
+      <button class="btn-auth" onclick="doRegister()">Create Account →</button>
+    </div>
+
+    <div class="auth-err" id="authErr"></div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div class="app" id="mainApp">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <div class="dot">🎙️</div>
+        VO<span style="color:var(--accent)">Studio</span> Pro
+      </div>
+      <div class="nav-tabs">
+        <button class="nav-tab active" onclick="showPage('generate')">✦ Generate</button>
+        <button class="nav-tab" onclick="showPage('history')">📜 History</button>
+        <button class="nav-tab" onclick="showPage('clients')">🏢 Clients</button>
+      </div>
+      <div class="nav-right">
+        <div class="user-pill">
+          <div class="user-avatar" id="userAvatar">?</div>
+          <span id="userName">User</span>
+        </div>
+        <button class="btn-logout" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="content">
+
+    <!-- ══ GENERATE PAGE ══ -->
+    <div class="page active" id="page-generate">
+      <div class="gen-layout">
+
+        <!-- LEFT: FORM -->
+        <div>
+          <div class="panel" style="margin-bottom:20px">
+            <div class="style-active-bar">
+              ✦ &nbsp;<div><strong>Your Signature Style Active</strong><br>Hook → Brand → Benefits → Bonus → Contact → Slogan</div>
+            </div>
+
+            <div class="panel-title">🌍 Language</div>
+            <div class="lang-row">
+              <label>Output Language</label>
+              <select id="langSelect">
+                <option value="auto">Auto-detect (match input)</option>
+                <option value="Swahili">Swahili (Kiswahili)</option>
+                <option value="English">English</option>
+                <option value="French">French (Français)</option>
+                <option value="Spanish">Spanish (Español)</option>
+                <option value="Portuguese">Portuguese (Português)</option>
+                <option value="Arabic">Arabic (العربية)</option>
+                <option value="Yoruba">Yoruba</option>
+                <option value="Hausa">Hausa</option>
+                <option value="Igbo">Igbo</option>
+                <option value="Zulu">Zulu</option>
+                <option value="Amharic">Amharic (አማርኛ)</option>
+                <option value="Luganda">Luganda</option>
+                <option value="Kinyarwanda">Kinyarwanda</option>
+                <option value="Somali">Somali</option>
+                <option value="German">German (Deutsch)</option>
+                <option value="Italian">Italian (Italiano)</option>
+                <option value="Dutch">Dutch (Nederlands)</option>
+                <option value="Russian">Russian (Русский)</option>
+                <option value="Mandarin Chinese">Mandarin Chinese (普通话)</option>
+                <option value="Japanese">Japanese (日本語)</option>
+                <option value="Korean">Korean (한국어)</option>
+                <option value="Hindi">Hindi (हिन्दी)</option>
+                <option value="Bengali">Bengali (বাংলা)</option>
+                <option value="Urdu">Urdu (اردو)</option>
+                <option value="Turkish">Turkish (Türkçe)</option>
+                <option value="Indonesian">Indonesian (Bahasa Indonesia)</option>
+                <option value="Thai">Thai (ภาษาไทย)</option>
+                <option value="Vietnamese">Vietnamese (Tiếng Việt)</option>
+                <option value="Polish">Polish (Polski)</option>
+                <option value="Hebrew">Hebrew (עברית)</option>
+                <option value="Farsi">Farsi / Persian (فارسی)</option>
+              </select>
+            </div>
+
+            <div class="panel-title">🏢 Business Details</div>
+
+            <!-- Saved client loader -->
+            <div style="margin-bottom:16px">
+              <p style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:500">Load Saved Client</p>
+              <div class="client-selector">
+                <select id="clientLoader" onchange="loadClient(this.value)">
+                  <option value="">— Select a saved client —</option>
+                </select>
+                <button class="btn-sm" onclick="openAddClient()">+ Save Current</button>
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom:12px">
+              <div class="field"><label>Business Name *</label><input type="text" id="bizName" placeholder="e.g. Kinglion Mabati Mwanza" /></div>
+              <div class="field"><label>Industry / Type</label><input type="text" id="bizType" placeholder="e.g. Hardware, Lodge, Finance" /></div>
+              <div class="field col-2"><label>Services / Products *</label><textarea id="bizServices" placeholder="Describe what the business offers..."></textarea></div>
+              <div class="field"><label>Location / Area</label><input type="text" id="bizLocation" placeholder="e.g. Mwanza Buzuruga Ustawi" /></div>
+              <div class="field"><label>Phone / Website / Social</label><input type="text" id="bizContact" placeholder="e.g. 0745696115 / @Handle" /></div>
+              <div class="field col-2"><label>Special Offer / Bonus</label><input type="text" id="bizOffer" placeholder="e.g. Free delivery + nails KG 5–100" /></div>
+              <div class="field col-2"><label>Closing Slogan / Tagline</label><input type="text" id="bizSlogan" placeholder="e.g. Sisi Ndio Mabingwa Wa Hizi Kazi" /></div>
+              <div class="field col-2"><label>Target Audience / Pain Point</label><input type="text" id="bizAudience" placeholder="e.g. People building homes, stressed about roofing" /></div>
+            </div>
+
+            <div class="panel-title">🎭 Tone</div>
+            <div class="chips" id="styleChips" style="margin-bottom:20px">
+              <button class="chip active" data-val="Commercial / Radio Ad">📢 Commercial</button>
+              <button class="chip" data-val="Instructional / Step-by-Step Guide">📋 Instructional</button>
+              <button class="chip" data-val="Investment / High-Value Opportunity Pitch">💰 Investment</button>
+              <button class="chip" data-val="Hospitality / Welcoming & Inviting">🏨 Hospitality</button>
+              <button class="chip" data-val="Urgency / Limited Time Offer">🔥 Urgent Promo</button>
+              <button class="chip" data-val="Inspirational / Motivational">🌟 Inspirational</button>
+              <button class="chip" data-val="Warm & Friendly / Community Feel">🤝 Warm & Friendly</button>
+              <button class="chip" data-val="Corporate / Professional">🏢 Corporate</button>
+              <button class="chip" data-val="Luxury & Premium">💎 Luxury</button>
+            </div>
+
+            <div class="panel-title">⏱️ Duration</div>
+            <div class="chips" id="durChips" style="margin-bottom:24px">
+              <button class="chip" data-val="15 seconds (approx 35 words)">15 sec</button>
+              <button class="chip active" data-val="30 seconds (approx 75 words)">30 sec</button>
+              <button class="chip" data-val="60 seconds (approx 150 words)">60 sec</button>
+              <button class="chip" data-val="90 seconds (approx 220 words)">90 sec</button>
+              <button class="chip" data-val="2 minutes (approx 290 words)">2 min</button>
+            </div>
+
+            <button class="btn-generate" id="genBtn" onclick="generateScript()">
+              <span>🎙️ &nbsp; Generate Script Now</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: OUTPUT -->
+        <div>
+          <div class="panel" style="position:sticky;top:80px">
+            <div class="panel-title">📄 Generated Script</div>
+
+            <div class="output-placeholder" id="outputPlaceholder">
+              <div class="big-icon">🎙️</div>
+              <p>Fill in the business details<br>and hit Generate to create<br>your voiceover script.</p>
+            </div>
+
+            <div class="script-result" id="scriptResult">
+              <div class="result-meta">
+                <span class="pill pill-blue" id="pillTone">Commercial</span>
+                <span class="pill pill-gold" id="pillLang">Auto</span>
+                <span class="pill pill-green" id="pillDur">30 sec</span>
+              </div>
+              <div class="script-box" id="scriptBox"></div>
+              <div class="script-actions">
+                <button class="btn-action btn-save" onclick="saveScript()">💾 Save</button>
+                <button class="btn-action" onclick="copyScript()">⎘ Copy</button>
+                <button class="btn-action" onclick="generateScript()">↻ Regen</button>
+                <button class="btn-action" onclick="downloadScript()">↓ .txt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ HISTORY PAGE ══ -->
+    <div class="page" id="page-history">
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-card"><div class="num" id="statTotal">0</div><div class="lbl">Scripts Generated</div></div>
+        <div class="stat-card"><div class="num" id="statClients">0</div><div class="lbl">Saved Clients</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">📜 Script History</div>
+        <div class="history-grid" id="historyGrid">
+          <div class="empty-state"><div class="icon">📜</div><p>No scripts saved yet.<br>Generate and save your first script!</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CLIENTS PAGE ══ -->
+    <div class="page" id="page-clients">
+      <div class="panel">
+        <div class="panel-title">🏢 Saved Clients</div>
+        <div class="clients-grid" id="clientsGrid">
+          <div class="add-client-btn" onclick="openAddClient()">
+            <span style="font-size:24px">+</span> Add New Client
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    <strong>VO Studio Pro</strong> &nbsp;·&nbsp; Powered by <strong>Claude AI</strong> &nbsp;·&nbsp; Hosted on <strong>Netlify</strong> &nbsp;·&nbsp; DB by <strong>Neon Postgres</strong>
+  </div>
+</div>
+
+<!-- ══ ADD CLIENT MODAL ══ -->
+<div class="modal-overlay" id="clientModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('clientModal')">✕</button>
+    <h3>Save Client</h3>
+    <div class="field" style="margin-bottom:12px"><label>Business Name *</label><input type="text" id="mc_name" placeholder="Business name" /></div>
+    <div class="field" style="margin-bottom:12px"><label>Industry</label><input type="text" id="mc_industry" placeholder="e.g. Hardware, Finance" /></div>
+    <div class="field" style="margin-bottom:12px"><label>Services / Products</label><textarea id="mc_services" style="min-height:70px" placeholder="What they offer..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="field"><label>Location</label><input type="text" id="mc_location" /></div>
+      <div class="field"><label>Contact</label><input type="text" id="mc_contact" /></div>
+    </div>
+    <div class="field" style="margin-bottom:12px"><label>Offer / Bonus</label><input type="text" id="mc_offer" /></div>
+    <div class="field" style="margin-bottom:12px"><label>Tagline / Slogan</label><input type="text" id="mc_slogan" /></div>
+    <div class="field" style="margin-bottom:0"><label>Target Audience</label><input type="text" id="mc_audience" /></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('clientModal')">Cancel</button>
+      <button class="btn-primary" onclick="saveClient()">Save Client</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VIEW SCRIPT MODAL ══ -->
+<div class="modal-overlay" id="viewModal">
+  <div class="modal" style="max-width:620px">
+    <button class="modal-close" onclick="closeModal('viewModal')">✕</button>
+    <h3 id="viewModalTitle">Script</h3>
+    <div class="result-meta" id="viewModalMeta" style="margin-bottom:14px"></div>
+    <div class="script-box" id="viewModalScript" style="max-height:400px"></div>
+    <div class="script-actions" style="margin-top:14px">
+      <button class="btn-action" onclick="copyViewScript()">⎘ Copy</button>
+      <button class="btn-action" onclick="downloadViewScript()">↓ Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+let token = localStorage.getItem('vo_token');
+let currentUser = JSON.parse(localStorage.getItem('vo_user') || 'null');
+let selectedStyle = 'Commercial / Radio Ad';
+let selectedDur   = '30 seconds (approx 75 words)';
+let lastScript    = '';
+let clients       = [];
+let scripts       = [];
+let viewScript    = null;
+
+// ══════════════════════════════════
+// INIT
+// ══════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  if (token && currentUser) {
+    showApp();
+  }
+  initChips('styleChips', v => selectedStyle = v);
+  initChips('durChips',   v => selectedDur   = v);
+});
+
+// ══════════════════════════════════
+// AUTH
+// ══════════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='register'&&i===1)));
+  document.getElementById('loginForm').style.display    = tab==='login'    ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? '' : 'none';
+  document.getElementById('authErr').textContent = '';
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if (!email || !password) { setAuthErr('Please fill in all fields'); return; }
+  try {
+    const res = await fetch('/api/auth?action=login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { setAuthErr(data.error || 'Login failed'); return; }
+    setSession(data.token, data.user);
+    showApp();
+  } catch(e) { setAuthErr('Connection error. Check your internet.'); }
+}
+
+async function doRegister() {
+  const name     = document.getElementById('regName').value.trim();
+  const email    = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPass').value;
+  if (!name || !email || !password) { setAuthErr('Please fill in all fields'); return; }
+  if (password.length < 6) { setAuthErr('Password must be at least 6 characters'); return; }
+  try {
+    const res = await fetch('/api/auth?action=register', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) { setAuthErr(data.error || 'Registration failed'); return; }
+    setSession(data.token, data.user);
+    showApp();
+  } catch(e) { setAuthErr('Connection error. Check your internet.'); }
+}
+
+function setSession(t, u) {
+  token = t; currentUser = u;
+  localStorage.setItem('vo_token', t);
+  localStorage.setItem('vo_user', JSON.stringify(u));
+}
+
+function setAuthErr(msg) {
+  document.getElementById('authErr').textContent = msg;
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('vo_token');
+  localStorage.removeItem('vo_user');
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('authWrap').style.display = 'flex';
+}
+
+function showApp() {
+  document.getElementById('authWrap').style.display = 'none';
+  document.getElementById('mainApp').style.display  = 'block';
+  // Set user info
+  document.getElementById('userName').textContent   = currentUser.name.split(' ')[0];
+  document.getElementById('userAvatar').textContent = currentUser.name[0].toUpperCase();
+  // Load data
+  loadClients();
+  loadHistory();
+}
+
+// ══════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.toLowerCase().includes(name.slice(0,3))) t.classList.add('active');
+  });
+  if (name === 'history') loadHistory();
+  if (name === 'clients') loadClients();
+}
+
+// ══════════════════════════════════
+// CLIENTS
+// ══════════════════════════════════
+async function loadClients() {
+  try {
+    const res = await fetch('/api/clients', { headers: authHeaders() });
+    const data = await res.json();
+    clients = data.clients || [];
+    renderClientsPage();
+    renderClientDropdown();
+    document.getElementById('statClients').textContent = clients.length;
+  } catch(e) {}
+}
+
+function renderClientDropdown() {
+  const sel = document.getElementById('clientLoader');
+  sel.innerHTML = '<option value="">— Select a saved client —</option>';
+  clients.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id; opt.textContent = c.name;
+    sel.appendChild(opt);
+  });
+}
+
+function renderClientsPage() {
+  const grid = document.getElementById('clientsGrid');
+  grid.innerHTML = '<div class="add-client-btn" onclick="openAddClient()"><span style="font-size:24px">+</span> Add New Client</div>';
+  clients.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'client-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="client-card-name">${esc(c.name)}</div>
+          ${c.industry ? `<div class="client-card-industry">${esc(c.industry)}</div>` : ''}
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn-icon" onclick="useClient(${c.id});showPage('generate')" title="Load to generator">✦</button>
+          <button class="btn-icon del" onclick="deleteClient(${c.id})" title="Delete">✕</button>
+        </div>
+      </div>
+      <div class="client-card-detail">
+        ${c.location ? '📍 ' + esc(c.location) + '<br>' : ''}
+        ${c.contact  ? '📞 ' + esc(c.contact)  + '<br>' : ''}
+        ${c.services ? esc(c.services).substring(0,120) + (c.services.length > 120 ? '...' : '') : ''}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function loadClient(id) {
+  if (!id) return;
+  const c = clients.find(x => x.id == id);
+  if (!c) return;
+  document.getElementById('bizName').value     = c.name     || '';
+  document.getElementById('bizType').value     = c.industry || '';
+  document.getElementById('bizServices').value = c.services || '';
+  document.getElementById('bizLocation').value = c.location || '';
+  document.getElementById('bizContact').value  = c.contact  || '';
+  document.getElementById('bizOffer').value    = c.offer    || '';
+  document.getElementById('bizSlogan').value   = c.slogan   || '';
+  document.getElementById('bizAudience').value = c.audience || '';
+  toast('Client loaded: ' + c.name, 'success');
+}
+
+function useClient(id) {
+  document.getElementById('clientLoader').value = id;
+  loadClient(id);
+}
+
+function openAddClient() {
+  // Pre-fill from current form
+  document.getElementById('mc_name').value     = document.getElementById('bizName').value;
+  document.getElementById('mc_industry').value = document.getElementById('bizType').value;
+  document.getElementById('mc_services').value = document.getElementById('bizServices').value;
+  document.getElementById('mc_location').value = document.getElementById('bizLocation').value;
+  document.getElementById('mc_contact').value  = document.getElementById('bizContact').value;
+  document.getElementById('mc_offer').value    = document.getElementById('bizOffer').value;
+  document.getElementById('mc_slogan').value   = document.getElementById('bizSlogan').value;
+  document.getElementById('mc_audience').value = document.getElementById('bizAudience').value;
+  openModal('clientModal');
+}
+
+async function saveClient() {
+  const name = document.getElementById('mc_name').value.trim();
+  if (!name) { toast('Client name is required', 'error'); return; }
+  try {
+    const res = await fetch('/api/clients', {
+      method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name, industry: document.getElementById('mc_industry').value,
+        services: document.getElementById('mc_services').value,
+        location: document.getElementById('mc_location').value,
+        contact:  document.getElementById('mc_contact').value,
+        offer:    document.getElementById('mc_offer').value,
+        slogan:   document.getElementById('mc_slogan').value,
+        audience: document.getElementById('mc_audience').value,
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error, 'error'); return; }
+    closeModal('clientModal');
+    toast('Client saved!', 'success');
+    loadClients();
+  } catch(e) { toast('Error saving client', 'error'); }
+}
+
+async function deleteClient(id) {
+  if (!confirm('Delete this client?')) return;
+  await fetch('/api/clients?id=' + id, { method: 'DELETE', headers: authHeaders() });
+  toast('Client deleted', 'success');
+  loadClients();
+}
+
+// ══════════════════════════════════
+// GENERATE SCRIPT
+// ══════════════════════════════════
+async function generateScript() {
+  const name     = document.getElementById('bizName').value.trim();
+  const services = document.getElementById('bizServices').value.trim();
+  if (!name || !services) { toast('Please fill in Business Name and Services', 'error'); return; }
+
+  const langSel   = document.getElementById('langSelect');
+  const langVal   = langSel.value;
+  const lang      = langVal === 'auto' ? 'the same language as the business details (auto-detect)' : langVal;
+  const langLabel = langVal === 'auto' ? 'Auto' : langSel.options[langSel.selectedIndex].text;
+
+  document.getElementById('genBtn').disabled = true;
+  document.getElementById('outputPlaceholder').style.display = 'none';
+  document.getElementById('scriptResult').classList.add('visible');
+  document.getElementById('pillTone').textContent = selectedStyle.split('/')[0].trim();
+  document.getElementById('pillLang').textContent = langLabel;
+  document.getElementById('pillDur').textContent  = selectedDur.split(' ').slice(0,2).join(' ');
+  document.getElementById('scriptBox').innerHTML  = '<div class="loading-state"><div class="wave"><span></span><span></span><span></span><span></span><span></span></div>&nbsp; Writing your script...</div>';
+
+  const EXAMPLES = `EXAMPLE 1 — Instructional:
+"Ni rahisi na Salama...
+Kufanya Malipo LedgerSmart na kuendelea Kusimamia biashara kwa kupata Huduma zote muhimu...Wakati wowote.
+Unatakiwa Kuingia kwenye Account ya Msimamizi Mkuu.
+Utobofya Kwenye Utawala (Administration)
+...
+Ledger Smart, Tunajali Mafamikio Ya biashara yako!"
+
+EXAMPLE 2 — Commercial:
+"Usipate tena Stress za Kupata Bati bora na Imara kwa ajiri ya nyumba au mradi wako.
+Sisi ni Kinglion Mabati Mwanza,
+Tutakusaidia kupata mabati bora Na yanayodumu kwa muda mrefu zaidi bila kuharibika.
+Tunauza mabati ya aina mbalimbali, Kwa bei unayoweza kuimudu.
+Na tunatoa ushauri bure...
+Na Kubwa kuliko, Tutakupa Huduma ya usafiri wa bati zako buree kabisa...
+Tunapatikana, Mwanza buzuruga Ustawi, simu 0745696115
+Sisi Ndio Mabingwa Wa Hizi Kazi.."
+
+EXAMPLE 3 — Investment:
+"Je, unajua kwamba ufugaji wa samaki kwa vizimba ndani ya Ziwa Victoria ni mgodi wa dhahabu?
+MACONET AGRIBUSINESS SOLUTIONS — fursa ya KIPEKEE ambayo haitarudi!
+Wekeza leo — pata faida ya asilimia 40 hadi 60!
+Thamani ambayo benki HAITAKUPA kamwe!
+MACONET — Wekeza Leo. Vuna Kesho!"
+
+EXAMPLE 4 — Hospitality:
+"Unatafuta sehemu tulivu na yenye hadhi Kwa ajili ya kupumzika?
+Karibu sana Kulasi Executive Lodge —
+Kumbuka: Tuna Vyumba vya kisasa vyenye AC, WiFi ya uhakika...
+Bila Kusahau: Huduma ya Chakula muda wowote, usiku na mchana.
+Ni rahisi sana kufika, na ukifika hutamani kuondoka.
+Wote Mnakaribishwa!"`;
+
+  const prompt = `You are a professional voiceover scriptwriter replicating this writer's exact signature style:
+
+${EXAMPLES}
+
+MANDATORY STYLE RULES:
+1. HOOK FIRST — pain point, bold question, or powerful statement. NEVER start with business name.
+2. BRAND DROP — introduce business name confidently after hook.
+3. BENEFIT STACK — short punchy lines, one benefit per line, building value.
+4. BONUS MOMENT — surprise offer/extra value ("Na Kubwa kuliko..." / "And best of all..."). Always include one.
+5. SECTION BRIDGES — use "Kumbuka", "Bila Kusahau", "Na Kubwa kuliko" or language equivalents.
+6. LOCATION + CONTACT — close with where/how to reach them.
+7. CLOSING SLOGAN — powerful brand tagline.
+8. SHORT LINES — voice-artist-friendly pacing, each idea its own line.
+9. CAPITALS — key words in ALL CAPS for emphasis (BUREE, KIPEKEE, FREE, etc.)
+10. ELLIPSIS "..." — for dramatic pauses.
+11. SPEAK TO "YOU" — always direct address.
+12. Other languages — same structure, same soul, translated natively.
+
+NOW WRITE:
+Duration: ${selectedDur}
+Tone: ${selectedStyle}
+Language: ${lang}
+
+BUSINESS:
+Name: ${name}
+${document.getElementById('bizType').value     ? 'Industry: ' + document.getElementById('bizType').value     : ''}
+Services: ${services}
+${document.getElementById('bizLocation').value ? 'Location: ' + document.getElementById('bizLocation').value : ''}
+${document.getElementById('bizContact').value  ? 'Contact: '  + document.getElementById('bizContact').value  : ''}
+${document.getElementById('bizOffer').value    ? 'Offer: '    + document.getElementById('bizOffer').value    : ''}
+${document.getElementById('bizSlogan').value   ? 'Slogan: '   + document.getElementById('bizSlogan').value   : ''}
+${document.getElementById('bizAudience').value ? 'Audience: ' + document.getElementById('bizAudience').value : ''}
+
+OUTPUT: Script text ONLY. No labels, no stage directions, no explanation.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    lastScript = data.error ? ('Error: ' + data.error.message) : (data.content||[]).map(b=>b.text||'').join('').trim();
+    document.getElementById('scriptBox').textContent = lastScript;
+  } catch(e) {
+    lastScript = '';
+    document.getElementById('scriptBox').textContent = '⚠ Connection error. Please try again.';
+  }
+  document.getElementById('genBtn').disabled = false;
+}
+
+// ══════════════════════════════════
+// SAVE SCRIPT
+// ══════════════════════════════════
+async function saveScript() {
+  if (!lastScript || lastScript.includes('⚠')) { toast('No script to save', 'error'); return; }
+  const clientLoader = document.getElementById('clientLoader');
+  const client_id = clientLoader.value || null;
+  const client_name = document.getElementById('bizName').value.trim() || 'Unknown';
+  const langSel = document.getElementById('langSelect');
+  const langLabel = langSel.value === 'auto' ? 'Auto' : langSel.options[langSel.selectedIndex].text;
+  try {
+    const res = await fetch('/api/scripts', {
+      method: 'POST',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        client_id, client_name, script_text: lastScript,
+        language: langLabel, tone: selectedStyle, duration: selectedDur
+      })
+    });
+    if (!res.ok) { const d = await res.json(); toast(d.error, 'error'); return; }
+    toast('Script saved to history! 💾', 'success');
+    currentUser.scripts_generated = (currentUser.scripts_generated || 0) + 1;
+    document.getElementById('statTotal').textContent = currentUser.scripts_generated;
+  } catch(e) { toast('Error saving script', 'error'); }
+}
+
+// ══════════════════════════════════
+// HISTORY
+// ══════════════════════════════════
+async function loadHistory() {
+  try {
+    const res = await fetch('/api/scripts', { headers: authHeaders() });
+    const data = await res.json();
+    scripts = data.scripts || [];
+    renderHistory();
+    document.getElementById('statTotal').textContent = scripts.length;
+  } catch(e) {}
+}
+
+function renderHistory() {
+  const grid = document.getElementById('historyGrid');
+  if (!scripts.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">📜</div><p>No scripts saved yet.<br>Generate and save your first script!</p></div>';
+    return;
+  }
+  grid.innerHTML = '';
+  scripts.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'script-card fade-up';
+    card.innerHTML = `
+      <div class="script-card-top">
+        <div class="script-card-name">${esc(s.client_name)}</div>
+        <div class="card-actions">
+          <button class="btn-icon" onclick="openViewScript(${s.id})" title="View">👁</button>
+          <button class="btn-icon del" onclick="deleteScript(${s.id})" title="Delete">✕</button>
+        </div>
+      </div>
+      <div class="script-card-meta">
+        ${s.tone    ? `<span class="pill pill-blue">${esc(s.tone.split('/')[0].trim())}</span>` : ''}
+        ${s.language? `<span class="pill pill-gold">${esc(s.language)}</span>` : ''}
+        ${s.duration? `<span class="pill pill-green">${esc(s.duration.split(' ').slice(0,2).join(' '))}</span>` : ''}
+      </div>
+      <div class="script-card-preview">${esc(s.script_text)}</div>
+      <div class="script-card-date">${new Date(s.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function openViewScript(id) {
+  viewScript = scripts.find(s => s.id === id);
+  if (!viewScript) return;
+  document.getElementById('viewModalTitle').textContent = viewScript.client_name;
+  document.getElementById('viewModalMeta').innerHTML = `
+    ${viewScript.tone     ? `<span class="pill pill-blue">${esc(viewScript.tone.split('/')[0].trim())}</span>` : ''}
+    ${viewScript.language ? `<span class="pill pill-gold">${esc(viewScript.language)}</span>` : ''}
+    ${viewScript.duration ? `<span class="pill pill-green">${esc(viewScript.duration.split(' ').slice(0,2).join(' '))}</span>` : ''}`;
+  document.getElementById('viewModalScript').textContent = viewScript.script_text;
+  openModal('viewModal');
+}
+
+function copyViewScript() {
+  if (!viewScript) return;
+  navigator.clipboard.writeText(viewScript.script_text).then(() => toast('Copied!', 'success'));
+}
+
+function downloadViewScript() {
+  if (!viewScript) return;
+  const blob = new Blob([viewScript.script_text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = viewScript.client_name.replace(/\s+/g,'_') + '_VO_Script.txt'; a.click();
+}
+
+async function deleteScript(id) {
+  if (!confirm('Delete this script from history?')) return;
+  await fetch('/api/scripts?id=' + id, { method: 'DELETE', headers: authHeaders() });
+  toast('Script deleted', 'success');
+  loadHistory();
+}
+
+// ══════════════════════════════════
+// SCRIPT ACTIONS
+// ══════════════════════════════════
+function copyScript() {
+  if (!lastScript) return;
+  navigator.clipboard.writeText(lastScript).then(() => toast('Copied to clipboard!', 'success'));
+}
+
+function downloadScript() {
+  if (!lastScript) return;
+  const name = document.getElementById('bizName').value.trim() || 'script';
+  const blob = new Blob([lastScript], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = name.replace(/\s+/g,'_') + '_VO_Script.txt'; a.click();
+}
+
+// ══════════════════════════════════
+// UTILS
+// ══════════════════════════════════
+function authHeaders() {
+  return { 'Authorization': 'Bearer ' + token };
+}
+
+function initChips(id, cb) {
+  document.getElementById(id).addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    document.querySelectorAll('#' + id + ' .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    cb(chip.dataset.val);
+  });
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3000);
+}
+
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
